@@ -1,0 +1,230 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus { INVITED ACTIVE SUSPENDED DISABLED }
+enum RecordStatus { DRAFT PENDING APPROVED REJECTED ARCHIVED }
+enum DataClassification { PUBLIC INTERNAL CONFIDENTIAL HIGHLY_CONFIDENTIAL RESTRICTED }
+enum AdmissionStatus { ENQUIRY APPLIED DOCUMENTS_PENDING UNDER_REVIEW SELECTED WAITLISTED REJECTED ENROLLED WITHDRAWN }
+enum ResearchStatus { PROPOSED UNDER_REVIEW APPROVED ACTIVE ON_HOLD COMPLETED CLOSED }
+enum AuditOutcome { SUCCESS DENIED FAILURE }
+
+model Institution {
+  id          String   @id @default(cuid())
+  name        String
+  code        String?  @unique
+  institutionType String?
+  website     String?
+  email       String?
+  phone       String?
+  address     Json?
+  timezone    String   @default("Asia/Kolkata")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  users       User[]
+  departments Department[]
+  programmes  Programme[]
+  students    Student[]
+  faculty     Faculty[]
+}
+
+model User {
+  id           String     @id @default(cuid())
+  institutionId String
+  institution  Institution @relation(fields: [institutionId], references: [id])
+  email        String
+  passwordHash String
+  displayName  String
+  status       UserStatus @default(INVITED)
+  mfaEnabled   Boolean    @default(false)
+  lastLoginAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  roleLinks    UserRole[]
+  auditEvents  AuditEvent[] @relation("AuditActor")
+  sessions     Session[]
+  @@unique([institutionId, email])
+  @@index([institutionId, status])
+}
+
+model Role {
+  id          String @id @default(cuid())
+  name        String @unique
+  description String?
+  permissions RolePermission[]
+  users       UserRole[]
+}
+
+model Permission {
+  id          String @id @default(cuid())
+  key         String @unique
+  description String?
+  roles       RolePermission[]
+}
+
+model UserRole {
+  userId String
+  roleId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  @@id([userId, roleId])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  @@id([roleId, permissionId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([userId, expiresAt])
+}
+
+model Department {
+  id            String @id @default(cuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  name          String
+  code          String
+  createdAt     DateTime @default(now())
+  programmes    Programme[]
+  students      Student[]
+  faculty       Faculty[]
+  @@unique([institutionId, code])
+}
+
+model Programme {
+  id            String @id @default(cuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  departmentId  String?
+  department    Department? @relation(fields: [departmentId], references: [id])
+  name          String
+  code          String
+  award         String?
+  durationYears Int?
+  isActive      Boolean @default(true)
+  students      Student[]
+  courses       Course[]
+  @@unique([institutionId, code])
+}
+
+model Student {
+  id            String @id @default(cuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  departmentId  String?
+  department    Department? @relation(fields: [departmentId], references: [id])
+  programmeId   String?
+  programme     Programme? @relation(fields: [programmeId], references: [id])
+  userId        String? @unique
+  admissionNo   String
+  firstName     String
+  lastName      String?
+  email         String?
+  status        String @default("ACTIVE")
+  joinedAt      DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@unique([institutionId, admissionNo])
+  @@index([institutionId, departmentId, status])
+}
+
+model Faculty {
+  id            String @id @default(cuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  departmentId  String?
+  department    Department? @relation(fields: [departmentId], references: [id])
+  employeeNo    String
+  fullName      String
+  officialEmail String?
+  designation   String?
+  status        String @default("ACTIVE")
+  createdAt     DateTime @default(now())
+  @@unique([institutionId, employeeNo])
+}
+
+model Course {
+  id          String @id @default(cuid())
+  programmeId String
+  programme   Programme @relation(fields: [programmeId], references: [id])
+  code        String
+  title       String
+  credits     Decimal? @db.Decimal(5,2)
+  semester    Int?
+  isActive    Boolean @default(true)
+  @@unique([programmeId, code])
+}
+
+model AdmissionApplication {
+  id             String @id @default(cuid())
+  applicationNo  String @unique
+  applicantName  String
+  email          String
+  programmeCode  String
+  status         AdmissionStatus @default(APPLIED)
+  submittedAt    DateTime @default(now())
+  reviewedAt     DateTime?
+  reviewedById   String?
+  @@index([status, submittedAt])
+}
+
+model ResearchProject {
+  id              String @id @default(cuid())
+  title           String
+  abstract        String?
+  ownerUserId     String
+  classification DataClassification @default(HIGHLY_CONFIDENTIAL)
+  status          ResearchStatus @default(PROPOSED)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@index([ownerUserId, status])
+}
+
+model EvidenceItem {
+  id             String @id @default(cuid())
+  title          String
+  framework      String
+  criterionCode  String
+  ownerDepartmentId String?
+  classification DataClassification @default(CONFIDENTIAL)
+  status         RecordStatus @default(DRAFT)
+  fileObjectKey  String?
+  version        Int @default(1)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  @@index([framework, criterionCode, status])
+}
+
+model AuditEvent {
+  id            String @id @default(cuid())
+  institutionId String
+  actorId       String?
+  actor         User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  action        String
+  resourceType  String
+  resourceId    String?
+  outcome       AuditOutcome
+  reason        String?
+  ipAddress     String?
+  userAgent     String?
+  metadata      Json?
+  createdAt     DateTime @default(now())
+  @@index([institutionId, createdAt])
+  @@index([actorId, createdAt])
+}
