@@ -34,7 +34,7 @@ export default async function Home() {
       </nav></div>
       <div><div className="nav-label">Administration</div><nav className="nav-list">
         <a className="nav-item" href="/institution"><Building2 size={16}/> Institution setup</a>
-        <a className="nav-item" href="#users"><Users size={16}/> Users & roles</a>
+        <a className="nav-item" href="/admin/access"><Users size={16}/> Users & roles</a>
         <a className="nav-item" href="#security"><ShieldCheck size={16}/> Security & privacy</a>
         <a className="nav-item" href="#settings"><Settings size={16}/> Settings</a>
       </nav></div>
