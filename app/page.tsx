@@ -1,3 +1,5 @@
+import { requireUser } from "@/lib/auth";
+import LogoutButton from "@/components/logout-button";
 import { Activity, BookOpen, BriefcaseBusiness, Building2, CalendarDays, ChartNoAxesCombined, ClipboardCheck, GraduationCap, Library, Microscope, ShieldCheck, Users, Wallet, FileCheck2, HeartHandshake, Settings, ArrowUpRight, Bell, Search, Layers3 } from "lucide-react";
 
 const modules = [
@@ -19,7 +21,8 @@ const modules = [
   {name:"Privacy & Security",desc:"Access, audit and governance",icon:ShieldCheck,href:"#security"}
 ];
 
-export default function Home() {
+export default async function Home() {
+  const user = await requireUser();
   return <div className="shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark">OCEANSKY</div><small>CAMPUS · INSTITUTIONAL OS</small></div>
@@ -38,9 +41,9 @@ export default function Home() {
       <div className="sidebar-foot">Single-institution deployment<br/>OceanSky Labs LLP · v0.1 foundation</div>
     </aside>
     <main className="main">
-      <header className="topbar"><div className="crumb">Institution workspace / <strong>Overview</strong></div><div className="user-chip"><Search size={16}/><Bell size={16}/><div className="avatar">A</div><span>Administrator</span></div></header>
+      <header className="topbar"><div className="crumb">Institution workspace / <strong>Overview</strong></div><div className="user-chip"><Search size={16}/><Bell size={16}/><div className="avatar">{user.displayName.slice(0,1).toUpperCase()}</div><span>{user.displayName}</span><LogoutButton /></div></header>
       <div className="content">
-        <section className="welcome"><div><div className="eyebrow">Institutional command centre</div><h1 className="page-title">Good morning, Administrator</h1><div className="sub">A connected view of your institution's operations and priorities.</div></div><div className="date-pill">Academic year · Configure in settings</div></section>
+        <section className="welcome"><div><div className="eyebrow">Institutional command centre</div><h1 className="page-title">Welcome, {user.displayName}</h1><div className="sub">A connected view of your institution's operations and priorities.</div></div><div className="date-pill">Academic year · Configure in settings</div></section>
         <section className="stats">
           {[["Student records","Not configured","Connect SIS to populate"],["Faculty members","Not configured","Set up HR and faculty"],["Active programmes","Not configured","Configure academic structure"],["Quality evidence","Not configured","Start IQAC evidence mapping"]].map(([label,value,note])=><div className="card" key={label}><div className="stat-label">{label}</div><div className="stat-value" style={{fontSize:22}}>{value}</div><div className="stat-note">{note}</div></div>)}
         </section>
