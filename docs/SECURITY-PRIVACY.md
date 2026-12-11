@@ -3,9 +3,27 @@
 ## Deployment boundary
 Dedicated environment for one institution. Keep database, object storage, secrets and backups private. Do not use real student or employee data in development environments.
 
+## Implemented foundation
+- Passwords are stored as bcrypt hashes; plaintext passwords are never stored.
+- Session tokens are cryptographically random, stored server-side only as SHA-256 hashes, and delivered through HttpOnly cookies with SameSite=Lax and Secure in production.
+- Sessions expire after eight hours and can be revoked on sign-out.
+- Login attempts are throttled at five attempts per email/IP key in a 15-minute window. Configure the deployment reverse proxy to overwrite forwarded IP headers; never trust client-supplied forwarding headers directly.
+- The dashboard is protected by server-side session validation.
+- Roles and permission catalogue are resolved server-side; route handlers must enforce permissions explicitly.
+- Successful login and logout events are written to the audit table.
+
+## Not yet implemented
+- MFA enrollment and challenge flow. Do not set `mfaEnabled=true` until MFA is fully configured; the current login endpoint deliberately blocks password-only access for such accounts.
+- Password reset, account recovery, email verification and administrator invitation lifecycle.
+- Complete RBAC/ABAC enforcement on all module routes.
+- CSRF token/origin enforcement for all state-changing APIs; cookie SameSite is a supplementary control, not a complete substitute.
+- Private document storage, malware scanning and expiring authorised downloads.
+- Audit coverage for all sensitive reads, exports, permission changes and administrative actions.
+- Login rate-limit cleanup and centralised monitoring.
+
 ## Identity and access
 - Unique accounts; no shared administrator logins.
-- MFA for privileged roles.
+- MFA required for privileged roles before production.
 - Deny-by-default RBAC plus contextual checks for department, record ownership, assignment and case.
 - Re-check authorisation on every server request and document download.
 - Short-lived sessions, revocation and secure account recovery.
@@ -25,7 +43,7 @@ Dedicated environment for one institution. Keep database, object storage, secret
 - Secrets manager; never commit credentials or production data.
 - Private object storage with malware scanning and expiring, authorised download links.
 - Validate file types, sizes and content; store generated object keys, not user-controlled paths.
-- API rate limiting, schema validation, CSRF protection where cookie-authenticated mutations are used, secure headers and safe error messages.
+- API rate limiting, schema validation, CSRF/origin protection, secure headers and safe error messages.
 - Centralised monitoring and protected audit logs; do not log passwords, tokens, OTPs or unnecessary sensitive payloads.
 - Dependency, SAST, DAST and infrastructure scans.
 - Encrypted, access-separated backups and tested restoration.
@@ -45,4 +63,4 @@ Research ideas, counselling, grievances, examination marks, finance, HR and ethi
 Maintain named security/privacy contacts, incident severity definitions, containment playbooks, evidence preservation, recovery plans and applicable regulatory notification timelines. Assess CERT-In directions and DPDP commencement/rules as applicable at deployment time.
 
 ## Release blockers
-No production launch until threat modelling, access-control tests, penetration testing, privacy review, backup restoration, monitoring and institutional UAT have passed. This document is an engineering baseline, not a legal opinion or certification.
+No production launch until MFA, complete access-control coverage, threat modelling, penetration testing, privacy review, backup restoration, monitoring and institutional UAT have passed. This document is an engineering baseline, not a legal opinion or certification.
