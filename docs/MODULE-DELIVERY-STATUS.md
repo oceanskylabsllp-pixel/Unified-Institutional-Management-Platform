@@ -6,7 +6,7 @@ This status is intentionally conservative. A navigation tile or database model i
 |---|---|---|
 | Institutional dashboard | Initial UI shell; session-protected | Live data, role-specific widgets, filters and actions |
 | Institution setup | Profile read/update page and API with permission checks | Departments, programmes, academic year, configuration approvals and validation |
-| Identity and access | Password login, hashed server-side sessions, eight-hour expiry, sign-out, login throttling, permission resolution and seeded role catalogue | MFA enrollment/challenge, password recovery, invitation lifecycle, role/permission administration UI, ABAC and comprehensive tests |
+| Identity and access | Password login, hashed server-side sessions, eight-hour expiry, sign-out, login throttling, permission resolution, seeded role catalogue, role creation, permission assignment and institution-scoped user-role assignment | MFA enrollment/challenge, password recovery, invitation lifecycle, ABAC and comprehensive tests |
 | Admissions | Initial application model | Enquiry, forms, document verification, merit, approvals, fee integration and notifications |
 | SIS | Student model foundation | Complete student lifecycle, guardian/contact, enrolment, transfers and records |
 | Academics | Department/programme/course models | Curriculum, academic calendar, timetable, faculty allocation and attendance |
@@ -22,7 +22,7 @@ This status is intentionally conservative. A navigation tile or database model i
 | Campus operations | Not implemented | Assets, facilities, maintenance and inventory |
 | Alumni | Not implemented | Graduation transition, alumni directory and engagement |
 | Analytics and AI | Not implemented | Data warehouse, reports, permission-aware retrieval and AI governance |
-| Privacy and security | Initial authentication controls, permission helpers, audit events for successful login/logout and security documentation | MFA, full route-level access controls, secure storage, encryption configuration, complete audit coverage, monitoring, tests and incident workflows |
+| Privacy and security | Initial authentication controls, role administration, permission checks on access APIs, audit events for login/logout and access changes, and security documentation | MFA, full route-level access controls, secure storage, encryption configuration, complete audit coverage, monitoring, tests and incident workflows |
 
 ## Release gates
 
