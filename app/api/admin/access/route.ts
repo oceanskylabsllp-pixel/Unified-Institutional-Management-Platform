@@ -88,6 +88,12 @@ export async function PATCH(request: NextRequest) {
     const known = await prisma.permission.findMany({ where: { key: { in: permissionUpdate.data.permissionKeys } }, select: { id: true, key: true } });
     if (known.length !== permissionUpdate.data.permissionKeys.length) return NextResponse.json({ error: "Unknown permission key supplied." }, { status: 400 });
     const elevated = known.some(p => p.key === "security.manage" || p.key === "research.confidential.read" || p.key === "audit.read" || p.key === "reports.export");
+    if (role.name === "INSTITUTION_ADMIN") {
+      const requiredAdminKeys = ["institution.read", "institution.update", "users.manage", "roles.manage", "security.manage"];
+      if (requiredAdminKeys.some(key => !permissionUpdate.data.permissionKeys.includes(key))) {
+        return NextResponse.json({ error: "Core institution administrator permissions cannot be removed from the built-in administrator role." }, { status: 409 });
+      }
+    }
     if (elevated && !access.user!.permissions.includes("security.manage")) {
       return NextResponse.json({ error: "Security administrator approval is required for elevated permissions." }, { status: 403 });
     }
