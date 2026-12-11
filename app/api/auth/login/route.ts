@@ -58,6 +58,7 @@ export async function POST(request: NextRequest) {
   const expiresAt = new Date(now.getTime() + SESSION_TTL_SECONDS * 1000);
 
   await prisma.$transaction([
+    prisma.loginRateLimit.update({ where: { key: rateKey }, data: { count: 0, lockedUntil: null } }),
     prisma.session.create({ data: { userId: user.id, tokenHash: hashToken(rawToken), expiresAt } }),
     prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: now } }),
     prisma.auditEvent.create({
