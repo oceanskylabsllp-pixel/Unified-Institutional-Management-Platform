@@ -4,9 +4,9 @@ This status is intentionally conservative. A navigation tile or database model i
 
 | Module | Current state | Remaining implementation |
 |---|---|---|
-| Institutional dashboard | Initial UI shell | Live data, role-specific widgets, filters and actions |
-| Institution setup | Data model foundation | Configuration screens, validation and approval |
-| Identity and access | User/role/session schema only | Login, MFA, session lifecycle, RBAC/ABAC middleware, permission administration and tests |
+| Institutional dashboard | Initial UI shell; session-protected | Live data, role-specific widgets, filters and actions |
+| Institution setup | Profile read/update page and API with permission checks | Departments, programmes, academic year, configuration approvals and validation |
+| Identity and access | Password login, hashed server-side sessions, eight-hour expiry, sign-out, login throttling, permission resolution and seeded role catalogue | MFA enrollment/challenge, password recovery, invitation lifecycle, role/permission administration UI, ABAC and comprehensive tests |
 | Admissions | Initial application model | Enquiry, forms, document verification, merit, approvals, fee integration and notifications |
 | SIS | Student model foundation | Complete student lifecycle, guardian/contact, enrolment, transfers and records |
 | Academics | Department/programme/course models | Curriculum, academic calendar, timetable, faculty allocation and attendance |
@@ -22,8 +22,11 @@ This status is intentionally conservative. A navigation tile or database model i
 | Campus operations | Not implemented | Assets, facilities, maintenance and inventory |
 | Alumni | Not implemented | Graduation transition, alumni directory and engagement |
 | Analytics and AI | Not implemented | Data warehouse, reports, permission-aware retrieval and AI governance |
-| Privacy and security | Documentation and initial headers only | Enforced access controls, encryption configuration, secure storage, audit coverage, monitoring, tests and incident workflows |
+| Privacy and security | Initial authentication controls, permission helpers, audit events for successful login/logout and security documentation | MFA, full route-level access controls, secure storage, encryption configuration, complete audit coverage, monitoring, tests and incident workflows |
 
 ## Release gates
 
-Do not use real institutional personal data until authentication, server-side authorisation, secure document storage, privacy notices, retention, audit, backup and incident response are implemented and reviewed. Do not represent the application as production-ready until automated tests, independent security assessment, restore drills and institutional acceptance testing pass.
+Do not use real institutional personal data until MFA, complete server-side authorisation, secure document storage, privacy notices, retention, audit, backup and incident response are implemented and reviewed. Do not represent the application as production-ready until automated tests, independent security assessment, restore drills and institutional acceptance testing pass.
+
+## Current validation
+A GitHub Actions workflow has been added for Prisma validation, TypeScript checking and Next.js build. No completed workflow result is available yet; local build and database migration have not been run in this environment.
