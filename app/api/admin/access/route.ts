@@ -30,7 +30,7 @@ async function authorised() {
 
 export async function GET() {
   const access = await authorised();
-  if (access.response) return access.response;
+  if ("response" in access) return access.response;
   const [roles, users, permissions] = await Promise.all([
     prisma.role.findMany({
       orderBy: { name: "asc" },
@@ -58,7 +58,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   const access = await authorised();
-  if (access.response) return access.response;
+  if ("response" in access) return access.response;
   if (!access.user!.permissions.includes("roles.manage")) {
     return NextResponse.json({ error: "Role management permission required." }, { status: 403 });
   }
@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   const access = await authorised();
-  if (access.response) return access.response;
+  if ("response" in access) return access.response;
   const payload = await request.json().catch(() => null);
 
   const permissionUpdate = permissionsSchema.safeParse(payload);
